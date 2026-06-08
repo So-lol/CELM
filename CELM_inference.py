@@ -263,9 +263,19 @@ if __name__ == "__main__":
         
         # Generate Report
         with torch.no_grad():
-            generated_reports = eeg_llm.generate(eeg_data=batch_dict['eeg_segments'],
-                                                 prompts=batch_dict['generated_prompt'],
-                                                 max_new_tokens=2048)
+            if torch.cuda.is_available():
+                with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+                    generated_reports = eeg_llm.generate(
+                        eeg_data=batch_dict['eeg_segments'],
+                        prompts=batch_dict['generated_prompt'],
+                        max_new_tokens=2048,
+                    )
+            else:
+                generated_reports = eeg_llm.generate(
+                    eeg_data=batch_dict['eeg_segments'],
+                    prompts=batch_dict['generated_prompt'],
+                    max_new_tokens=2048,
+                )
         
         generated_report_temp = generated_reports[0]
 

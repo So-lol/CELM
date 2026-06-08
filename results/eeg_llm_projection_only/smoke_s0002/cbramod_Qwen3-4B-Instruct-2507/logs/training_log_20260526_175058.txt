@@ -1,0 +1,309 @@
+======================================================================
+EEG-LLM Projection Only Training Script
+======================================================================
+Save directory: ./results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507
+Device: cuda:0
+Arguments: {
+  "eeg_encoder_model": "cbramod",
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "projector": "sequence_transformer_linear_projector",
+  "training_mode": "projection_only",
+  "site": "S0002",
+  "split_type": "random_split_data_by_patient",
+  "normalize_eeg_method": "div_by_100",
+  "task": "eeg_llm_projection_only",
+  "num_workers": 0,
+  "experiment_name": "smoke_s0002",
+  "device": 0,
+  "use_accelerate": false,
+  "resume_from_last_checkpoint": false,
+  "combine_k": null,
+  "drop_last": false,
+  "max_eeg_sequence_length": null,
+  "max_val_eeg_batch_size": 1
+}
+Model Training Config: {
+  "eeg_encoder_model": "cbramod",
+  "eeg_aggregation_method": "pooling",
+  "eeg_encoder_dim": 200,
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "use_chat_template": true,
+  "max_new_tokens": 2048,
+  "llm_dim": 2560,
+  "attn_implementation": "sdpa",
+  "projector": "sequence_transformer_linear_projector",
+  "training_mode": "projection_only",
+  "epochs": 10,
+  "batch_size": 2,
+  "gradient_accumulation_steps": 2,
+  "learning_rate": "1e-4",
+  "max_learning_rate": "1e-3",
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+  "warmup_ratio": 0.1,
+  "use_amp": true,
+  "checkpoint_dir": "cbramod_Qwen3-4B-Instruct-2507",
+  "save_every_n_epochs": 1,
+  "seed": 5,
+  "log_dir": "logs",
+  "log_every_n_steps": 100,
+  "log_every_n_epochs": 1
+}
+======================================================================
+
+[1/5] Loading datasets...
+Number of Report-EEG Samples 3
+Number of Report-EEG Samples 3
+eeg_segments: [tensor([[[ 1.5659e-21,  1.7114e-21,  1.1771e-21,  ...,  8.3777e-22,
+           1.0333e-21,  7.9891e-22],
+         [ 3.3364e-21,  3.0831e-21,  3.0432e-21,  ...,  2.3571e-21,
+           2.4378e-21,  2.6586e-21],
+         [ 6.2836e-21,  6.7448e-21,  5.9151e-21,  ...,  1.4707e-21,
+           2.4207e-21,  2.6741e-21],
+         ...,
+         [ 2.4467e-21,  2.2661e-21,  2.0992e-21,  ..., -4.2392e-23,
+          -6.8136e-23,  1.7790e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[ 5.5189e-22,  7.7492e-22,  3.9959e-22,  ..., -1.3725e-22,
+           2.2902e-22,  3.0617e-22],
+         [-4.7137e-22, -1.0927e-21, -5.4018e-22,  ..., -9.9387e-22,
+          -2.5086e-22, -5.5372e-22],
+         [-4.7665e-22, -3.4043e-22, -1.3520e-21,  ..., -3.9809e-23,
+          -7.1080e-22, -7.1910e-22],
+         ...,
+         [-3.0129e-22, -1.3594e-22, -2.4065e-22,  ...,  2.6625e-22,
+          -8.0199e-23, -5.0214e-23],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-5.4010e-22, -6.2557e-22, -2.9200e-22,  ...,  1.2188e-22,
+          -2.7564e-22, -1.1905e-22],
+         [ 3.2394e-22,  3.1802e-22, -2.4703e-22,  ..., -2.7529e-22,
+           2.5938e-22, -5.3103e-22],
+         [-1.2700e-21, -2.7891e-21, -2.2807e-21,  ...,  1.0934e-21,
+           5.1502e-22,  5.5016e-22],
+         ...,
+         [-1.5964e-21, -1.5503e-21, -1.3969e-21,  ...,  8.2047e-22,
+           2.1862e-21,  1.8794e-21],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        ...,
+
+        [[ 1.8496e-21,  1.9581e-21,  1.6107e-21,  ...,  2.7096e-22,
+           4.0490e-22,  4.7557e-22],
+         [ 2.8387e-21,  2.7050e-21,  3.1280e-21,  ..., -2.7535e-22,
+           9.3378e-22,  8.2643e-22],
+         [ 4.0573e-21,  4.0444e-21,  2.1902e-21,  ...,  1.6134e-21,
+           1.3474e-21,  8.3085e-22],
+         ...,
+         [ 1.1620e-22,  1.1532e-23,  1.1864e-23,  ...,  2.6861e-22,
+           1.3353e-22,  3.4495e-24],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[ 2.2637e-22,  2.9244e-22,  1.3770e-22,  ...,  1.9730e-22,
+          -2.3431e-22, -4.7021e-22],
+         [-3.8746e-22,  1.4094e-22,  3.1307e-22,  ..., -9.3767e-22,
+          -1.5536e-21, -1.3697e-21],
+         [-2.2434e-21, -2.6922e-21, -1.0207e-21,  ...,  1.7058e-21,
+           8.0165e-22,  1.2826e-21],
+         ...,
+         [ 3.0900e-22,  1.0881e-22,  1.6731e-22,  ..., -3.0887e-22,
+           3.7015e-22,  2.7646e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-2.2983e-22, -2.0015e-22, -2.6565e-22,  ...,  5.5255e-23,
+          -5.3896e-22, -4.1311e-22],
+         [ 1.2717e-22,  2.1089e-22,  8.4854e-22,  ..., -1.2999e-21,
+          -1.7022e-21, -1.1346e-21],
+         [-1.5432e-22, -3.6958e-22,  8.5542e-22,  ..., -1.0480e-21,
+          -9.7606e-22, -1.0569e-21],
+         ...,
+         [ 6.2352e-22,  4.8819e-22,  1.5242e-22,  ..., -3.5846e-22,
+          -3.2577e-22, -5.3692e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]]])]
+available_channels: [['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6']]
+eeg_report: {'EEG_sections': [{'section_name': 'EEG DESCRIPTION/DETAILS', 'section_text': 'The waking background shows poor organization over the right hemisphere \nand nearly continuous lateralized periodic discharges with spike and slow \nwave morphology over the right frontocentral region (F4 and C4), with \nunderlying focal slowing and evidence of *****. There is fair \norganization over the left hemisphere with a posterior dominant rhythm of \n7-8 Hz.\n \nIntermittent drowsiness is characterized by attenuation of the background, \nslow roving eye movements and bilateral slowing in the theta/ delta range. \nStage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute.\n \n This routine EEG, performed in the waking and drowsy states \nshows nearly continous right frontocentral lateralized periodic ***** \n(maximum F4 and C4) with underlying focal slowing in same region in \nsetting of a *****. There is mild bilateral slowing evident over the left \nhemisphere. These findings are consistent with right frontocentral focal \ncortical ***** and cerebral dysfunction in setting of ***** skul \ndefect. No seizure is detected. compared to prior studies, this EEG shows \nsimilar finding, however the ***** and continuity of ***** has slightly \ndiminished and the background has improved.'}], 'extracted_eeg_section_names': ['EEG DESCRIPTION/DETAILS']}
+clinical_history: age: nan
+gender: nan
+
+meta_data: {'DeidentifiedName(Reports)': 'NeuroReport_13331607106_338240193_20160711.txt', 'BDSPPatientID': 114244001, 'SessionIDs': 8, 'NumberOfSessions': 1, 'MatchedSavePath': '/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13331607106_338240193_20160711', 'VisitTypeDSC': 'EEG', 'Extracted_EEG_sections': 'details:', 'Number_of_Extracted_EEG_sections': 1, 'Extracted_Clinical_sections': nan, 'Number_of_Extracted_Clinical_sections': 0, 'Processed_EEG_Paths': 'processed_eeg/sub-S0002114244001_ses-8', 'Avg_Age': nan, 'Gender': nan}
+generated_prompt: 
+**EEG CHANNELS**
+['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'Fpz', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6', 'A1', 'A2']
+
+You are an expert clinical neurophysiologist specializing in EEG interpretation and clinical report generation.
+
+**TASK**
+Your task is to generate the specified sections (**SECTIONS TO BE GENERATED**) of a formal clinical EEG report using the above provided data of EEG recording sessions and following information:
+- Patient history
+- EEG description
+- EEG Channels
+
+**EEG SECTION DESCRIPTIONS**
+EEG DESCRIPTION/DETAILS: Detailed narrative of EEG findings including background activity, sleep stages, physiologic variants, and abnormalities observed during the recording period.
+
+**GUIDELINES**
+- Generate only the sections listed in **SECTIONS TO BE GENERATED**.
+- Do NOT generate any additional sections.
+- Do NOT repeat the same section more than once.
+- Only generate the output in the JSON format and do not include any other text or explanation.
+
+**OUTPUT FORMAT (STRICT)** 
+Return ONLY the following JSON structure, with no preamble, explanation, or markdown:
+```json
+{"report_sections": [
+    {"section_name": "Name of the section as given in SECTIONS TO BE GENERATED",
+     "section_text": "Generated text for the section in string"},
+    ...
+]}
+```
+
+**SECTIONS TO BE GENERATED**
+['EEG DESCRIPTION/DETAILS']
+
+**PATIENT HISTORY AND EEG DESCRIPTION**
+age: nan
+gender: nan
+
+
+Now generate the EEG report. 
+
+labels: {"report_sections": [{"section_name": "EEG DESCRIPTION/DETAILS", "section_text": "The waking background shows poor organization over the right hemisphere \nand nearly continuous lateralized periodic discharges with spike and slow \nwave morphology over the right frontocentral region (F4 and C4), with \nunderlying focal slowing and evidence of *****. There is fair \norganization over the left hemisphere with a posterior dominant rhythm of \n7-8 Hz.\n \nIntermittent drowsiness is characterized by attenuation of the background, \nslow roving eye movements and bilateral slowing in the theta/ delta range. \nStage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute.\n \n This routine EEG, performed in the waking and drowsy states \nshows nearly continous right frontocentral lateralized periodic ***** \n(maximum F4 and C4) with underlying focal slowing in same region in \nsetting of a *****. There is mild bilateral slowing evident over the left \nhemisphere. These findings are consistent with right frontocentral focal \ncortical ***** and cerebral dysfunction in setting of ***** skul \ndefect. No seizure is detected. compared to prior studies, this EEG shows \nsimilar finding, however the ***** and continuity of ***** has slightly \ndiminished and the background has improved."}]}
+Training samples: 3
+Validation samples: 3
+
+[2/5] Loading model...
+Loading model from scratch
+Loading CBraMod model
+config.json:   0%|          | 0.00/727 [00:00<?, ?B/s]config.json: 100%|##########| 727/727 [00:00<00:00, 7.51MB/s]
+tokenizer_config.json:   0%|          | 0.00/9.38k [00:00<?, ?B/s]tokenizer_config.json: 100%|##########| 9.38k/9.38k [00:00<00:00, 24.0MB/s]
+vocab.json:   0%|          | 0.00/2.78M [00:00<?, ?B/s]vocab.json: 100%|##########| 2.78M/2.78M [00:00<00:00, 90.1MB/s]
+merges.txt:   0%|          | 0.00/1.67M [00:00<?, ?B/s]merges.txt: 100%|##########| 1.67M/1.67M [00:00<00:00, 97.0MB/s]
+tokenizer.json:   0%|          | 0.00/11.4M [00:00<?, ?B/s]tokenizer.json: 100%|##########| 11.4M/11.4M [00:00<00:00, 33.1MB/s]tokenizer.json: 100%|##########| 11.4M/11.4M [00:00<00:00, 33.0MB/s]
+model.safetensors.index.json:   0%|          | 0.00/32.8k [00:00<?, ?B/s]model.safetensors.index.json: 100%|##########| 32.8k/32.8k [00:00<00:00, 77.2MB/s]
+Downloading (incomplete total...): 0.00B [00:00, ?B/s]
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s][ADownloading (incomplete total...):   0%|          | 0.00/3.96G [00:00<?, ?B/s]Downloading (incomplete total...):   0%|          | 0.00/7.95G [00:00<?, ?B/s]Downloading (incomplete total...):   0%|          | 0.00/8.04G [00:00<?, ?B/s]Downloading (incomplete total...):   1%|1         | 99.6M/8.04G [00:02<03:31, 37.5MB/s]Downloading (incomplete total...):   5%|5         | 435M/8.04G [00:08<02:30, 50.5MB/s] Downloading (incomplete total...):   9%|8         | 703M/8.04G [00:10<01:31, 80.5MB/s]Downloading (incomplete total...):  10%|9         | 770M/8.04G [00:13<02:13, 54.5MB/s]Downloading (incomplete total...):  11%|#1        | 904M/8.04G [00:19<03:02, 39.1MB/s]Downloading (incomplete total...):  13%|#2        | 1.04G/8.04G [00:22<03:00, 38.8MB/s]Downloading (incomplete total...):  16%|#6        | 1.31G/8.04G [00:23<01:39, 67.6MB/s]Downloading (incomplete total...):  21%|##1       | 1.71G/8.04G [00:25<01:02, 101MB/s] Downloading (incomplete total...):  23%|##2       | 1.84G/8.04G [00:30<01:33, 66.0MB/s]Downloading (incomplete total...):  24%|##3       | 1.91G/8.04G [00:30<01:24, 72.6MB/s]Downloading (incomplete total...):  29%|##8       | 2.31G/8.04G [00:30<00:40, 141MB/s] Downloading (incomplete total...):  30%|##9       | 2.38G/8.04G [00:31<00:38, 149MB/s]Downloading (incomplete total...):  35%|###5      | 2.85G/8.04G [00:31<00:19, 264MB/s]Downloading (incomplete total...):  36%|###6      | 2.92G/8.04G [00:34<00:41, 124MB/s]Downloading (incomplete total...):  37%|###7      | 2.98G/8.04G [00:37<00:56, 89.8MB/s]Downloading (incomplete total...):  46%|####6     | 3.72G/8.04G [00:37<00:18, 232MB/s] Downloading (incomplete total...):  47%|####7     | 3.79G/8.04G [00:38<00:21, 195MB/s]Downloading (incomplete total...):  50%|####9     | 3.99G/8.04G [00:43<00:40, 99.1MB/s]Downloading (incomplete total...):  53%|#####2    | 4.26G/8.04G [00:50<00:58, 64.3MB/s]Downloading (incomplete total...):  60%|######    | 4.86G/8.04G [00:52<00:27, 115MB/s] Downloading (incomplete total...):  69%|######8   | 5.53G/8.04G [00:55<00:18, 137MB/s]Downloading (incomplete total...):  84%|########3 | 6.74G/8.04G [00:58<00:06, 217MB/s]Downloading (incomplete total...):  85%|########4 | 6.81G/8.04G [00:59<00:05, 211MB/s]Downloading (incomplete total...):  85%|########5 | 6.87G/8.04G [00:59<00:05, 205MB/s]Downloading (incomplete total...):  89%|########8 | 7.14G/8.04G [01:01<00:04, 190MB/s]Downloading (incomplete total...):  91%|#########1| 7.34G/8.04G [01:01<00:03, 225MB/s]Downloading (incomplete total...): 100%|##########| 8.04G/8.04G [01:01<00:00, 418MB/s]
+Fetching 3 files:  33%|###3      | 1/3 [01:02<02:05, 62.88s/it][AFetching 3 files: 100%|##########| 3/3 [01:02<00:00, 20.99s/it]
+Download complete: 100%|##########| 8.04G/8.04G [01:02<00:00, 418MB/s]                Download complete: 100%|##########| 8.04G/8.04G [01:02<00:00, 128MB/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|##########| 398/398 [00:00<00:00, 10294.29it/s]
+generation_config.json:   0%|          | 0.00/238 [00:00<?, ?B/s]generation_config.json: 100%|##########| 238/238 [00:00<00:00, 3.13MB/s]
+Disabling cache for LLM
+Enabling gradient checkpointing for LLM
+
+Parameter counts:
+  Trainable: 1,486,240
+  Frozen: 4,027,392,096
+  Total: 4,028,878,336
+  Trainable %: 0.0369%
+
+[3/5] Setting up optimizer and scheduler...
+Optimizer: AdamW (lr=1e-4, wd=0.01)
+Total training steps: 10
+Warmup steps: 1
+/home/preston/CELM/CELM_training.py:450: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = GradScaler() if model_training_config['use_amp'] and not args.use_accelerate else None
+
+[4/5] Starting training...
+
+Epoch 1/10
+--------------------------------------------------
+Epoch 1/10:   0%|          | 0/2 [00:00<?, ?it/s]/home/preston/CELM/CELM_training.py:143: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast():
+Epoch 1/10:   0%|          | 0/2 [00:01<?, ?it/s, loss=2.6667, lr=0.00e+00]Epoch 1/10:  50%|#####     | 1/2 [00:01<00:01,  1.19s/it, loss=2.6667, lr=0.00e+00]Epoch 1/10:  50%|#####     | 1/2 [00:01<00:01,  1.19s/it, loss=2.8017, lr=1.00e-04]Epoch 1/10: 100%|##########| 2/2 [00:01<00:00,  1.49it/s, loss=2.8017, lr=1.00e-04]Epoch 1/10: 100%|##########| 2/2 [00:01<00:00,  1.34it/s, loss=2.8017, lr=1.00e-04]
+
+Val 1/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+                                               [ATraceback (most recent call last):
+  File "/home/preston/CELM/CELM_training.py", line 591, in <module>
+    val_metrics = validate(
+                  ^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/CELM/CELM_training.py", line 218, in validate
+    outputs = model(eeg_data, prompts, labels)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/CELM/eeg_llm/eeg_llm.py", line 678, in forward
+    outputs = self.llm(
+              ^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/generic.py", line 903, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 492, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/generic.py", line 1032, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 252, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 424, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/modeling_layers.py", line 93, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 318, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 263, in forward
+    query_states = self.q_norm(self.q_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: expected mat1 and mat2 to have the same dtype, but got: float != c10::BFloat16

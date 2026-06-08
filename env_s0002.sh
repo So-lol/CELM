@@ -1,0 +1,9 @@
+export HED_ROOT=$HOME/data/datasets/timeseries/eeg/scalp/HED
+export HED_BIDS_S0002=$HED_ROOT/EEGs/bids/S0002
+export HED_EHRS=$HED_ROOT/EHRs
+export HED_REPORTS=$HED_ROOT/reports
+export CELM_SUBSET_ROOT=$HOME/CELM/data/preprocessed
+export LAB_S0002_ROOT=$HOME/data/datasets/timeseries/eeg/scalp/preprocessed/report-gen-project/hed/s0002
+export LAB_S0002_INDEX=$LAB_S0002_ROOT/s0002_index.csv
+export CELM_FULL_ROOT=$HOME/CELM/data/preprocessed_s0002_full
+export CELM_DATA_ROOT=$CELM_FULL_ROOT

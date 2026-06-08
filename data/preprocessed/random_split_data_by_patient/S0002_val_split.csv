@@ -1,0 +1,4 @@
+DeidentifiedName(Reports),BDSPPatientID,SessionIDs,NumberOfSessions,MatchedSavePath,VisitTypeDSC,Extracted_EEG_sections,Number_of_Extracted_EEG_sections,Extracted_Clinical_sections,Number_of_Extracted_Clinical_sections,Processed_EEG_Paths,Avg_Age,Gender
+NeuroReport_13625918521_1202191092_20220913.txt,117992901,1,1,/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13625918521_1202191092_20220913,EEG,details:,1,,0,processed_eeg/sub-S0002117992901_ses-1,,
+NeuroReport_13399342366_689342842_20190507.txt,116063168,1,1,/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13399342366_689342842_20190507,EEG,details:,1,,0,processed_eeg/sub-S0002116063168_ses-1,,
+NeuroReport_13331607106_338240193_20160711.txt,114244001,8,1,/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13331607106_338240193_20160711,EEG,details:,1,,0,processed_eeg/sub-S0002114244001_ses-8,,

@@ -1,0 +1,371 @@
+======================================================================
+EEG-LLM Projection Only Training Script
+======================================================================
+Save directory: ./results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507
+Device: cuda:0
+Arguments: {
+  "eeg_encoder_model": "cbramod",
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "projector": "sequence_transformer_linear_projector",
+  "training_mode": "projection_only",
+  "site": "S0002",
+  "split_type": "random_split_data_by_patient",
+  "normalize_eeg_method": "div_by_100",
+  "task": "eeg_llm_projection_only",
+  "num_workers": 0,
+  "experiment_name": "smoke_s0002",
+  "device": 0,
+  "use_accelerate": false,
+  "resume_from_last_checkpoint": false,
+  "combine_k": null,
+  "drop_last": false,
+  "max_eeg_sequence_length": null,
+  "max_val_eeg_batch_size": 1
+}
+Model Training Config: {
+  "eeg_encoder_model": "cbramod",
+  "eeg_aggregation_method": "pooling",
+  "eeg_encoder_dim": 200,
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "use_chat_template": true,
+  "max_new_tokens": 2048,
+  "llm_dim": 2560,
+  "attn_implementation": "sdpa",
+  "projector": "sequence_transformer_linear_projector",
+  "training_mode": "projection_only",
+  "epochs": 10,
+  "batch_size": 2,
+  "gradient_accumulation_steps": 2,
+  "learning_rate": "1e-4",
+  "max_learning_rate": "1e-3",
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+  "warmup_ratio": 0.1,
+  "use_amp": true,
+  "checkpoint_dir": "cbramod_Qwen3-4B-Instruct-2507",
+  "save_every_n_epochs": 1,
+  "seed": 5,
+  "log_dir": "logs",
+  "log_every_n_steps": 100,
+  "log_every_n_epochs": 1
+}
+======================================================================
+
+[1/5] Loading datasets...
+Number of Report-EEG Samples 3
+Number of Report-EEG Samples 3
+eeg_segments: [tensor([[[ 1.5659e-21,  1.7114e-21,  1.1771e-21,  ...,  8.3777e-22,
+           1.0333e-21,  7.9891e-22],
+         [ 3.3364e-21,  3.0831e-21,  3.0432e-21,  ...,  2.3571e-21,
+           2.4378e-21,  2.6586e-21],
+         [ 6.2836e-21,  6.7448e-21,  5.9151e-21,  ...,  1.4707e-21,
+           2.4207e-21,  2.6741e-21],
+         ...,
+         [ 2.4467e-21,  2.2661e-21,  2.0992e-21,  ..., -4.2392e-23,
+          -6.8136e-23,  1.7790e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[ 5.5189e-22,  7.7492e-22,  3.9959e-22,  ..., -1.3725e-22,
+           2.2902e-22,  3.0617e-22],
+         [-4.7137e-22, -1.0927e-21, -5.4018e-22,  ..., -9.9387e-22,
+          -2.5086e-22, -5.5372e-22],
+         [-4.7665e-22, -3.4043e-22, -1.3520e-21,  ..., -3.9809e-23,
+          -7.1080e-22, -7.1910e-22],
+         ...,
+         [-3.0129e-22, -1.3594e-22, -2.4065e-22,  ...,  2.6625e-22,
+          -8.0199e-23, -5.0214e-23],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-5.4010e-22, -6.2557e-22, -2.9200e-22,  ...,  1.2188e-22,
+          -2.7564e-22, -1.1905e-22],
+         [ 3.2394e-22,  3.1802e-22, -2.4703e-22,  ..., -2.7529e-22,
+           2.5938e-22, -5.3103e-22],
+         [-1.2700e-21, -2.7891e-21, -2.2807e-21,  ...,  1.0934e-21,
+           5.1502e-22,  5.5016e-22],
+         ...,
+         [-1.5964e-21, -1.5503e-21, -1.3969e-21,  ...,  8.2047e-22,
+           2.1862e-21,  1.8794e-21],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        ...,
+
+        [[ 1.8496e-21,  1.9581e-21,  1.6107e-21,  ...,  2.7096e-22,
+           4.0490e-22,  4.7557e-22],
+         [ 2.8387e-21,  2.7050e-21,  3.1280e-21,  ..., -2.7535e-22,
+           9.3378e-22,  8.2643e-22],
+         [ 4.0573e-21,  4.0444e-21,  2.1902e-21,  ...,  1.6134e-21,
+           1.3474e-21,  8.3085e-22],
+         ...,
+         [ 1.1620e-22,  1.1532e-23,  1.1864e-23,  ...,  2.6861e-22,
+           1.3353e-22,  3.4495e-24],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[ 2.2637e-22,  2.9244e-22,  1.3770e-22,  ...,  1.9730e-22,
+          -2.3431e-22, -4.7021e-22],
+         [-3.8746e-22,  1.4094e-22,  3.1307e-22,  ..., -9.3767e-22,
+          -1.5536e-21, -1.3697e-21],
+         [-2.2434e-21, -2.6922e-21, -1.0207e-21,  ...,  1.7058e-21,
+           8.0165e-22,  1.2826e-21],
+         ...,
+         [ 3.0900e-22,  1.0881e-22,  1.6731e-22,  ..., -3.0887e-22,
+           3.7015e-22,  2.7646e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-2.2983e-22, -2.0015e-22, -2.6565e-22,  ...,  5.5255e-23,
+          -5.3896e-22, -4.1311e-22],
+         [ 1.2717e-22,  2.1089e-22,  8.4854e-22,  ..., -1.2999e-21,
+          -1.7022e-21, -1.1346e-21],
+         [-1.5432e-22, -3.6958e-22,  8.5542e-22,  ..., -1.0480e-21,
+          -9.7606e-22, -1.0569e-21],
+         ...,
+         [ 6.2352e-22,  4.8819e-22,  1.5242e-22,  ..., -3.5846e-22,
+          -3.2577e-22, -5.3692e-22],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]]])]
+available_channels: [['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6']]
+eeg_report: {'EEG_sections': [{'section_name': 'EEG DESCRIPTION/DETAILS', 'section_text': 'The waking background shows poor organization over the right hemisphere \nand nearly continuous lateralized periodic discharges with spike and slow \nwave morphology over the right frontocentral region (F4 and C4), with \nunderlying focal slowing and evidence of *****. There is fair \norganization over the left hemisphere with a posterior dominant rhythm of \n7-8 Hz.\n \nIntermittent drowsiness is characterized by attenuation of the background, \nslow roving eye movements and bilateral slowing in the theta/ delta range. \nStage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute.\n \n This routine EEG, performed in the waking and drowsy states \nshows nearly continous right frontocentral lateralized periodic ***** \n(maximum F4 and C4) with underlying focal slowing in same region in \nsetting of a *****. There is mild bilateral slowing evident over the left \nhemisphere. These findings are consistent with right frontocentral focal \ncortical ***** and cerebral dysfunction in setting of ***** skul \ndefect. No seizure is detected. compared to prior studies, this EEG shows \nsimilar finding, however the ***** and continuity of ***** has slightly \ndiminished and the background has improved.'}], 'extracted_eeg_section_names': ['EEG DESCRIPTION/DETAILS']}
+clinical_history: age: nan
+gender: nan
+
+meta_data: {'DeidentifiedName(Reports)': 'NeuroReport_13331607106_338240193_20160711.txt', 'BDSPPatientID': 114244001, 'SessionIDs': 8, 'NumberOfSessions': 1, 'MatchedSavePath': '/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13331607106_338240193_20160711', 'VisitTypeDSC': 'EEG', 'Extracted_EEG_sections': 'details:', 'Number_of_Extracted_EEG_sections': 1, 'Extracted_Clinical_sections': nan, 'Number_of_Extracted_Clinical_sections': 0, 'Processed_EEG_Paths': 'processed_eeg/sub-S0002114244001_ses-8', 'Avg_Age': nan, 'Gender': nan}
+generated_prompt: 
+**EEG CHANNELS**
+['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'Fpz', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6', 'A1', 'A2']
+
+You are an expert clinical neurophysiologist specializing in EEG interpretation and clinical report generation.
+
+**TASK**
+Your task is to generate the specified sections (**SECTIONS TO BE GENERATED**) of a formal clinical EEG report using the above provided data of EEG recording sessions and following information:
+- Patient history
+- EEG description
+- EEG Channels
+
+**EEG SECTION DESCRIPTIONS**
+EEG DESCRIPTION/DETAILS: Detailed narrative of EEG findings including background activity, sleep stages, physiologic variants, and abnormalities observed during the recording period.
+
+**GUIDELINES**
+- Generate only the sections listed in **SECTIONS TO BE GENERATED**.
+- Do NOT generate any additional sections.
+- Do NOT repeat the same section more than once.
+- Only generate the output in the JSON format and do not include any other text or explanation.
+
+**OUTPUT FORMAT (STRICT)** 
+Return ONLY the following JSON structure, with no preamble, explanation, or markdown:
+```json
+{"report_sections": [
+    {"section_name": "Name of the section as given in SECTIONS TO BE GENERATED",
+     "section_text": "Generated text for the section in string"},
+    ...
+]}
+```
+
+**SECTIONS TO BE GENERATED**
+['EEG DESCRIPTION/DETAILS']
+
+**PATIENT HISTORY AND EEG DESCRIPTION**
+age: nan
+gender: nan
+
+
+Now generate the EEG report. 
+
+labels: {"report_sections": [{"section_name": "EEG DESCRIPTION/DETAILS", "section_text": "The waking background shows poor organization over the right hemisphere \nand nearly continuous lateralized periodic discharges with spike and slow \nwave morphology over the right frontocentral region (F4 and C4), with \nunderlying focal slowing and evidence of *****. There is fair \norganization over the left hemisphere with a posterior dominant rhythm of \n7-8 Hz.\n \nIntermittent drowsiness is characterized by attenuation of the background, \nslow roving eye movements and bilateral slowing in the theta/ delta range. \nStage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute.\n \n This routine EEG, performed in the waking and drowsy states \nshows nearly continous right frontocentral lateralized periodic ***** \n(maximum F4 and C4) with underlying focal slowing in same region in \nsetting of a *****. There is mild bilateral slowing evident over the left \nhemisphere. These findings are consistent with right frontocentral focal \ncortical ***** and cerebral dysfunction in setting of ***** skul \ndefect. No seizure is detected. compared to prior studies, this EEG shows \nsimilar finding, however the ***** and continuity of ***** has slightly \ndiminished and the background has improved."}]}
+Training samples: 3
+Validation samples: 3
+
+[2/5] Loading model...
+Loading model from scratch
+Loading CBraMod model
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|##########| 398/398 [00:00<00:00, 10655.02it/s]
+Disabling cache for LLM
+Enabling gradient checkpointing for LLM
+
+Parameter counts:
+  Trainable: 1,486,240
+  Frozen: 4,027,392,096
+  Total: 4,028,878,336
+  Trainable %: 0.0369%
+
+[3/5] Setting up optimizer and scheduler...
+Optimizer: AdamW (lr=1e-4, wd=0.01)
+Total training steps: 10
+Warmup steps: 1
+/home/preston/CELM/CELM_training.py:458: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = GradScaler() if model_training_config['use_amp'] and not args.use_accelerate else None
+
+[4/5] Starting training...
+
+Epoch 1/10
+--------------------------------------------------
+Epoch 1/10:   0%|          | 0/2 [00:00<?, ?it/s]/home/preston/CELM/CELM_training.py:143: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast():
+Epoch 1/10:   0%|          | 0/2 [00:01<?, ?it/s, loss=2.6667, lr=0.00e+00]Epoch 1/10:  50%|#####     | 1/2 [00:01<00:01,  1.07s/it, loss=2.6667, lr=0.00e+00]Epoch 1/10:  50%|#####     | 1/2 [00:01<00:01,  1.07s/it, loss=2.8017, lr=1.00e-04]Epoch 1/10: 100%|##########| 2/2 [00:01<00:00,  1.61it/s, loss=2.8017, lr=1.00e-04]Epoch 1/10: 100%|##########| 2/2 [00:01<00:00,  1.45it/s, loss=2.8017, lr=1.00e-04]
+
+Val 1/10:   0%|          | 0/1 [00:00<?, ?it/s][A/home/preston/CELM/CELM_training.py:223: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast():
+
+Val 1/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5475][A
+Val 1/10: 100%|##########| 1/1 [00:00<00:00,  4.98it/s, val_loss=2.5475][A
+                                                                        [A
+======================================================================
+Epoch 1/10 Summary:
+  Train Loss: 2.7342
+  Val Loss: 2.5475
+  Val Perplexity: 12.77
+======================================================================
+
+Epoch 2/10
+--------------------------------------------------
+Epoch 2/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 2/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.6681, lr=1.00e-04]Epoch 2/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.6681, lr=1.00e-04]Epoch 2/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.8102, lr=8.89e-05]Epoch 2/10: 100%|##########| 2/2 [00:00<00:00,  2.79it/s, loss=2.8102, lr=8.89e-05]Epoch 2/10: 100%|##########| 2/2 [00:00<00:00,  2.62it/s, loss=2.8102, lr=8.89e-05]
+
+Val 2/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 2/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5488][A
+Val 2/10: 100%|##########| 1/1 [00:00<00:00,  5.07it/s, val_loss=2.5488][A
+                                                                        [A
+======================================================================
+Epoch 2/10 Summary:
+  Train Loss: 2.7391
+  Val Loss: 2.5488
+  Val Perplexity: 12.79
+======================================================================
+
+Epoch 3/10
+--------------------------------------------------
+Epoch 3/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 3/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.5364, lr=8.89e-05]Epoch 3/10:  50%|#####     | 1/2 [00:00<00:00,  1.93it/s, loss=2.5364, lr=8.89e-05]Epoch 3/10:  50%|#####     | 1/2 [00:00<00:00,  1.93it/s, loss=2.9439, lr=7.78e-05]Epoch 3/10: 100%|##########| 2/2 [00:00<00:00,  2.78it/s, loss=2.9439, lr=7.78e-05]Epoch 3/10: 100%|##########| 2/2 [00:00<00:00,  2.61it/s, loss=2.9439, lr=7.78e-05]
+
+Val 3/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 3/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5183][A
+Val 3/10: 100%|##########| 1/1 [00:00<00:00,  5.07it/s, val_loss=2.5183][A
+                                                                        [A
+======================================================================
+Epoch 3/10 Summary:
+  Train Loss: 2.7402
+  Val Loss: 2.5183
+  Val Perplexity: 12.41
+======================================================================
+
+Epoch 4/10
+--------------------------------------------------
+Epoch 4/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 4/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.6348, lr=7.78e-05]Epoch 4/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.6348, lr=7.78e-05]Epoch 4/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.7896, lr=6.67e-05]Epoch 4/10: 100%|##########| 2/2 [00:00<00:00,  2.80it/s, loss=2.7896, lr=6.67e-05]Epoch 4/10: 100%|##########| 2/2 [00:00<00:00,  2.62it/s, loss=2.7896, lr=6.67e-05]
+
+Val 4/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 4/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5253][A
+Val 4/10: 100%|##########| 1/1 [00:00<00:00,  5.09it/s, val_loss=2.5253][A
+                                                                        [A
+======================================================================
+Epoch 4/10 Summary:
+  Train Loss: 2.7122
+  Val Loss: 2.5253
+  Val Perplexity: 12.49
+======================================================================
+
+Epoch 5/10
+--------------------------------------------------
+Epoch 5/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 5/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.6433, lr=6.67e-05]Epoch 5/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.6433, lr=6.67e-05]Epoch 5/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.7676, lr=5.56e-05]Epoch 5/10: 100%|##########| 2/2 [00:00<00:00,  2.79it/s, loss=2.7676, lr=5.56e-05]Epoch 5/10: 100%|##########| 2/2 [00:00<00:00,  2.62it/s, loss=2.7676, lr=5.56e-05]
+
+Val 5/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 5/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5251][A
+Val 5/10: 100%|##########| 1/1 [00:00<00:00,  5.07it/s, val_loss=2.5251][A
+                                                                        [A
+======================================================================
+Epoch 5/10 Summary:
+  Train Loss: 2.7055
+  Val Loss: 2.5251
+  Val Perplexity: 12.49
+======================================================================
+
+Epoch 6/10
+--------------------------------------------------
+Epoch 6/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 6/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.8816, lr=5.56e-05]Epoch 6/10:  50%|#####     | 1/2 [00:00<00:00,  1.95it/s, loss=2.8816, lr=5.56e-05]Epoch 6/10:  50%|#####     | 1/2 [00:00<00:00,  1.95it/s, loss=2.3002, lr=4.44e-05]Epoch 6/10: 100%|##########| 2/2 [00:00<00:00,  2.79it/s, loss=2.3002, lr=4.44e-05]Epoch 6/10: 100%|##########| 2/2 [00:00<00:00,  2.62it/s, loss=2.3002, lr=4.44e-05]
+
+Val 6/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 6/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.4801][A
+Val 6/10: 100%|##########| 1/1 [00:00<00:00,  5.06it/s, val_loss=2.4801][A
+                                                                        [A
+======================================================================
+Epoch 6/10 Summary:
+  Train Loss: 2.5909
+  Val Loss: 2.4801
+  Val Perplexity: 11.94
+======================================================================
+
+Epoch 7/10
+--------------------------------------------------
+Epoch 7/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 7/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.8112, lr=4.44e-05]Epoch 7/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.8112, lr=4.44e-05]Epoch 7/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.2909, lr=3.33e-05]Epoch 7/10: 100%|##########| 2/2 [00:00<00:00,  2.78it/s, loss=2.2909, lr=3.33e-05]Epoch 7/10: 100%|##########| 2/2 [00:00<00:00,  2.61it/s, loss=2.2909, lr=3.33e-05]
+
+Val 7/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 7/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.4858][A
+Val 7/10: 100%|##########| 1/1 [00:00<00:00,  5.06it/s, val_loss=2.4858][A
+                                                                        [A
+======================================================================
+Epoch 7/10 Summary:
+  Train Loss: 2.5511
+  Val Loss: 2.4858
+  Val Perplexity: 12.01
+======================================================================
+
+Epoch 8/10
+--------------------------------------------------
+Epoch 8/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 8/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.8102, lr=3.33e-05]Epoch 8/10:  50%|#####     | 1/2 [00:00<00:00,  1.95it/s, loss=2.8102, lr=3.33e-05]Epoch 8/10:  50%|#####     | 1/2 [00:00<00:00,  1.95it/s, loss=2.2922, lr=2.22e-05]Epoch 8/10: 100%|##########| 2/2 [00:00<00:00,  2.78it/s, loss=2.2922, lr=2.22e-05]Epoch 8/10: 100%|##########| 2/2 [00:00<00:00,  2.62it/s, loss=2.2922, lr=2.22e-05]
+
+Val 8/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 8/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5176][A
+Val 8/10: 100%|##########| 1/1 [00:00<00:00,  5.08it/s, val_loss=2.5176][A
+                                                                        [A
+======================================================================
+Epoch 8/10 Summary:
+  Train Loss: 2.5512
+  Val Loss: 2.5176
+  Val Perplexity: 12.40
+======================================================================
+
+Epoch 9/10
+--------------------------------------------------
+Epoch 9/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 9/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.4840, lr=2.22e-05]Epoch 9/10:  50%|#####     | 1/2 [00:00<00:00,  1.93it/s, loss=2.4840, lr=2.22e-05]Epoch 9/10:  50%|#####     | 1/2 [00:00<00:00,  1.93it/s, loss=2.8706, lr=1.11e-05]Epoch 9/10: 100%|##########| 2/2 [00:00<00:00,  2.78it/s, loss=2.8706, lr=1.11e-05]Epoch 9/10: 100%|##########| 2/2 [00:00<00:00,  2.61it/s, loss=2.8706, lr=1.11e-05]
+
+Val 9/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 9/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5208][A
+Val 9/10: 100%|##########| 1/1 [00:00<00:00,  5.11it/s, val_loss=2.5208][A
+                                                                        [A
+======================================================================
+Epoch 9/10 Summary:
+  Train Loss: 2.6773
+  Val Loss: 2.5208
+  Val Perplexity: 12.44
+======================================================================
+
+Epoch 10/10
+--------------------------------------------------
+Epoch 10/10:   0%|          | 0/2 [00:00<?, ?it/s]Epoch 10/10:   0%|          | 0/2 [00:00<?, ?it/s, loss=2.8034, lr=1.11e-05]Epoch 10/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.8034, lr=1.11e-05]Epoch 10/10:  50%|#####     | 1/2 [00:00<00:00,  1.94it/s, loss=2.2808, lr=0.00e+00]Epoch 10/10: 100%|##########| 2/2 [00:00<00:00,  2.78it/s, loss=2.2808, lr=0.00e+00]Epoch 10/10: 100%|##########| 2/2 [00:00<00:00,  2.61it/s, loss=2.2808, lr=0.00e+00]
+
+Val 10/10:   0%|          | 0/1 [00:00<?, ?it/s][A
+Val 10/10:   0%|          | 0/1 [00:00<?, ?it/s, val_loss=2.5218][A
+Val 10/10: 100%|##########| 1/1 [00:00<00:00,  5.09it/s, val_loss=2.5218][A
+                                                                         [A
+======================================================================
+Epoch 10/10 Summary:
+  Train Loss: 2.5421
+  Val Loss: 2.5218
+  Val Perplexity: 12.45
+======================================================================
+
+[5/5] Training complete!
+Best validation loss: 2.4801
+Checkpoints saved to: ./results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507/checkpoints

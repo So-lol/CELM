@@ -1,10 +1,10 @@
 # Extract and format neurology reports using Meta-Llama-3-8B-Instruct
-site='[SITE_ID]' # S0001 or S0002
+site='S0002' # S0001 or S0002
 data_path='[PATH_TO_NEUROLOGY_REPORTS]' # I0001_neurology_reports
 HEEDB_patients_path='[PATH_TO_HEEDB_METADATA]' # HEEDB_Metadata
 save_path='[PATH_TO_SAVE_PROCESSED_NEUROLOGY_REPORTS]'
 notes_path='[PATH_TO_SAVED_PROCESSED_NEUROLOGY_REPORTS]'
-site_id_filter='S0001'
+site_id_filter='S0002'
 model_name='meta-llama/Meta-Llama-3-8B-Instruct' 
 device=0
 num_repetitions=5

@@ -1,0 +1,234 @@
+Log file: ./results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507/inference_results_S0002/checkpoint_epoch_9/log_20260526_180825.txt
+
+[1/5] Loading test datasets...
+Number of Report-EEG Samples 3
+eeg_segments: [tensor([[[-1.0827e-08, -1.5957e-07, -7.7233e-08,  ..., -6.2315e-08,
+           7.8636e-08, -7.0686e-08],
+         [ 1.0583e-08, -1.3934e-07, -7.0180e-08,  ..., -9.1742e-08,
+          -1.5862e-08, -9.9200e-08],
+         [ 1.6183e-07, -1.0925e-07, -1.1690e-09,  ..., -1.4719e-07,
+          -4.6785e-08, -1.8975e-07],
+         ...,
+         [ 6.2133e-08, -6.9610e-08,  2.0906e-08,  ..., -3.8988e-07,
+          -3.0107e-07, -3.6058e-07],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-3.2372e-21, -9.1730e-21, -3.5908e-21,  ..., -1.1382e-21,
+           5.8138e-21,  1.4613e-22],
+         [-1.0422e-20, -1.1314e-20, -7.8130e-21,  ...,  7.1327e-21,
+           1.0614e-22, -6.9258e-22],
+         [-3.2372e-21, -9.1730e-21, -3.5908e-21,  ..., -1.1382e-21,
+           5.8138e-21,  1.4613e-22],
+         ...,
+         [-1.0358e-20, -1.4999e-20, -1.6591e-20,  ..., -3.2896e-21,
+          -1.1144e-21, -3.1983e-21],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-1.9500e-20, -2.3363e-20, -1.6050e-20,  ..., -1.6966e-20,
+          -2.6681e-20, -2.6000e-20],
+         [ 1.9106e-20,  1.2472e-20,  6.3823e-21,  ...,  9.0585e-21,
+           2.7472e-22,  2.5471e-20],
+         [-1.9500e-20, -2.3363e-20, -1.6050e-20,  ..., -1.6966e-20,
+          -2.6681e-20, -2.6000e-20],
+         ...,
+         [-8.3836e-21, -7.2030e-21, -5.0760e-21,  ..., -1.6689e-20,
+          -1.7899e-20, -2.6344e-20],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        ...,
+
+        [[-3.3434e-21,  2.6441e-21,  2.2963e-21,  ..., -1.3195e-20,
+          -1.2110e-20, -1.3384e-20],
+         [-1.6899e-21,  5.2083e-21, -9.0162e-21,  ..., -2.8374e-22,
+          -4.3099e-21,  4.6052e-21],
+         [-3.3434e-21,  2.6441e-21,  2.2963e-21,  ..., -1.3195e-20,
+          -1.2110e-20, -1.3384e-20],
+         ...,
+         [-1.3335e-20, -7.3219e-21, -6.5534e-21,  ..., -4.7150e-21,
+           1.2143e-21, -9.0497e-21],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[ 1.3502e-07,  1.3912e-07,  1.3161e-07,  ...,  2.7290e-06,
+           2.7301e-06,  2.7300e-06],
+         [ 1.4118e-07,  1.3966e-07,  1.2967e-07,  ...,  5.3112e-06,
+           5.3140e-06,  5.3158e-06],
+         [ 1.2101e-07,  1.3213e-07,  1.2211e-07,  ..., -2.0580e-06,
+          -2.0594e-06, -2.0669e-06],
+         ...,
+         [ 1.3335e-07,  1.3487e-07,  1.3684e-07,  ...,  4.7299e-06,
+           4.7352e-06,  4.7439e-06],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]],
+
+        [[-1.6529e-07, -6.0879e-08, -2.8232e-08,  ..., -7.1058e-08,
+          -7.0008e-08,  5.3113e-08],
+         [-2.8707e-07, -2.0313e-07, -1.8166e-07,  ..., -2.1228e-07,
+          -2.1357e-07, -1.4162e-07],
+         [ 2.0970e-07,  3.5709e-07,  4.0720e-07,  ..., -3.2701e-07,
+          -3.3773e-07, -2.2848e-07],
+         ...,
+         [-1.4994e-07, -2.1405e-08,  2.3589e-08,  ..., -3.6651e-07,
+          -3.6619e-07, -2.3093e-07],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00],
+         [ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+           0.0000e+00,  0.0000e+00]]])]
+available_channels: [['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6']]
+eeg_report: {'EEG_sections': [{'section_name': 'EEG DESCRIPTION/DETAILS', 'section_text': 'There is no definite waking state. The background shows poor organization, \nconsisting of continuous bilateral irregular theta and delta activity with \nno definite posterior dominant rhythm. There is marked beta activity \nbilaterally. There are frequent isolated generalized discharges with \ntriphasic morphology.\n \nThere is no definite state change. Stage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute, though the EKG channel is corrupted by significant artifact.\n \nReview of the video is notable for a somnolent patient with no clinical \nevents.\n \n This routine EEG with video, performed in a somnolent \npatient, is abnormal due to poor background organization, continuous \nbilateral irregular theta/delta slowing with no posterior dominant rhythm, \nand frequent generalized discharges with triphasic morphology. These \nfindings are consistent with moderate bilateral cerebral dysfunction and \nencephalopathy. The presence of excess beta activity is a nonspecific \nfinding and can be seen as a medication effect, particularly associated \nwith benzodiazepines or barbiturates. There are no definite focal or \nepileptiform abnormalities. \n \nThere are no prior EEGs available for comparison.'}], 'extracted_eeg_section_names': ['EEG DESCRIPTION/DETAILS']}
+clinical_history: age: nan
+gender: nan
+
+meta_data: {'DeidentifiedName(Reports)': 'NeuroReport_13625918521_1202191092_20220913.txt', 'BDSPPatientID': 117992901, 'SessionIDs': 1, 'NumberOfSessions': 1, 'MatchedSavePath': '/home/preston/CELM/data/preprocessed/matched_eeg_recordings_report/S0002/NeuroReport_13625918521_1202191092_20220913', 'VisitTypeDSC': 'EEG', 'Extracted_EEG_sections': 'details:', 'Number_of_Extracted_EEG_sections': 1, 'Extracted_Clinical_sections': nan, 'Number_of_Extracted_Clinical_sections': 0, 'Processed_EEG_Paths': 'processed_eeg/sub-S0002117992901_ses-1', 'Avg_Age': nan, 'Gender': nan}
+generated_prompt: 
+**EEG CHANNELS**
+['C3', 'C4', 'O1', 'O2', 'Cz', 'F3', 'F4', 'F7', 'F8', 'Fz', 'Fp1', 'Fp2', 'Fpz', 'P3', 'P4', 'Pz', 'T3', 'T4', 'T5', 'T6', 'A1', 'A2']
+
+You are an expert clinical neurophysiologist specializing in EEG interpretation and clinical report generation.
+
+**TASK**
+Your task is to generate the specified sections (**SECTIONS TO BE GENERATED**) of a formal clinical EEG report using the above provided data of EEG recording sessions and following information:
+- Patient history
+- EEG description
+- EEG Channels
+
+**EEG SECTION DESCRIPTIONS**
+EEG DESCRIPTION/DETAILS: Detailed narrative of EEG findings including background activity, sleep stages, physiologic variants, and abnormalities observed during the recording period.
+
+**GUIDELINES**
+- Generate only the sections listed in **SECTIONS TO BE GENERATED**.
+- Do NOT generate any additional sections.
+- Do NOT repeat the same section more than once.
+- Only generate the output in the JSON format and do not include any other text or explanation.
+
+**OUTPUT FORMAT (STRICT)** 
+Return ONLY the following JSON structure, with no preamble, explanation, or markdown:
+```json
+{"report_sections": [
+    {"section_name": "Name of the section as given in SECTIONS TO BE GENERATED",
+     "section_text": "Generated text for the section in string"},
+    ...
+]}
+```
+
+**SECTIONS TO BE GENERATED**
+['EEG DESCRIPTION/DETAILS']
+
+**PATIENT HISTORY AND EEG DESCRIPTION**
+age: nan
+gender: nan
+
+
+Now generate the EEG report. 
+
+labels: {"report_sections": [{"section_name": "EEG DESCRIPTION/DETAILS", "section_text": "There is no definite waking state. The background shows poor organization, \nconsisting of continuous bilateral irregular theta and delta activity with \nno definite posterior dominant rhythm. There is marked beta activity \nbilaterally. There are frequent isolated generalized discharges with \ntriphasic morphology.\n \nThere is no definite state change. Stage N2 sleep is not achieved.\n \nHyperventilation is not performed. Photic stimulation is not performed.\n \nSingle lead EKG shows an apparent sinus rhythm of approximately 70 beats \nper minute, though the EKG channel is corrupted by significant artifact.\n \nReview of the video is notable for a somnolent patient with no clinical \nevents.\n \n This routine EEG with video, performed in a somnolent \npatient, is abnormal due to poor background organization, continuous \nbilateral irregular theta/delta slowing with no posterior dominant rhythm, \nand frequent generalized discharges with triphasic morphology. These \nfindings are consistent with moderate bilateral cerebral dysfunction and \nencephalopathy. The presence of excess beta activity is a nonspecific \nfinding and can be seen as a medication effect, particularly associated \nwith benzodiazepines or barbiturates. There are no definite focal or \nepileptiform abnormalities. \n \nThere are no prior EEGs available for comparison."}]}
+Testing samples: 3
+
+[2/5] Loading model...
+Loading CBraMod model
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|##########| 398/398 [00:00<00:00, 10455.68it/s]
+Resuming from last checkpoint: results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507/checkpoints/checkpoint_epoch_9.pt
+Disabling cache for LLM
+Enabling gradient checkpointing for LLM
+
+Parameter counts:
+  Trainable: 1,486,240
+  Frozen: 4,027,392,096
+  Total: 4,028,878,336
+  Trainable %: 0.0369%
+
+[4/5] Starting evaluation.. Generating reports.
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+Traceback (most recent call last):
+  File "/home/preston/CELM/CELM_inference.py", line 266, in <module>
+    generated_reports = eeg_llm.generate(eeg_data=batch_dict['eeg_segments'],
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/CELM/eeg_llm/eeg_llm.py", line 705, in generate
+    outputs = self.llm.generate(
+              ^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/generation/utils.py", line 2580, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/generation/utils.py", line 2773, in _sample
+    outputs = self._prefill(
+              ^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/generation/utils.py", line 3819, in _prefill
+    return self(**model_inputs, return_dict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/generic.py", line 903, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 492, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/generic.py", line 1032, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 252, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 424, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/modeling_layers.py", line 93, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 318, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 263, in forward
+    query_states = self.q_norm(self.q_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/preston/.conda/envs/CELM/lib/python3.11/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: expected mat1 and mat2 to have the same dtype, but got: float != c10::BFloat16

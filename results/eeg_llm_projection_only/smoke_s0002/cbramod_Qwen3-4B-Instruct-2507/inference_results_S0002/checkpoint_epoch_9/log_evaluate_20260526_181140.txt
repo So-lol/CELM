@@ -1,0 +1,17 @@
+Log file: results/eeg_llm_projection_only/smoke_s0002/cbramod_Qwen3-4B-Instruct-2507/inference_results_S0002/checkpoint_epoch_9/log_evaluate_20260526_181140.txt
+Downloading builder script: 0.00B [00:00, ?B/s]Downloading builder script: 5.94kB [00:00, 5.90MB/s]
+Downloading extra modules:   0%|          | 0.00/1.55k [00:00<?, ?B/s]Downloading extra modules: 4.07kB [00:00, 3.65MB/s]                   
+Downloading extra modules: 0.00B [00:00, ?B/s]Downloading extra modules: 3.34kB [00:00, 4.07MB/s]
+Downloading builder script: 0.00B [00:00, ?B/s]Downloading builder script: 7.95kB [00:00, 7.45MB/s]
+Error in bertscore_results: To be able to use evaluate-metric/bertscore, you need to install the following dependencies['bert_score'] using 'pip install bert_score' for instance'
+Downloading builder script: 0.00B [00:00, ?B/s]Downloading builder script: 6.14kB [00:00, 7.01MB/s]
+Error in rouge_score_results: To be able to use evaluate-metric/rouge, you need to install the following dependencies['absl', 'rouge_score', 'nltk'] using 'pip install absl rouge_score nltk' for instance'
+Downloading builder script: 0.00B [00:00, ?B/s]Downloading builder script: 7.02kB [00:00, 7.83MB/s]
+Error in meteor_score_results: To be able to use evaluate-metric/meteor, you need to install the following dependencies['nltk'] using 'pip install nltk' for instance'
+Error in bertscore_results: To be able to use evaluate-metric/bertscore, you need to install the following dependencies['bert_score'] using 'pip install bert_score' for instance'
+Error in rouge_score_results: To be able to use evaluate-metric/rouge, you need to install the following dependencies['absl', 'rouge_score', 'nltk'] using 'pip install absl rouge_score nltk' for instance'
+Error in meteor_score_results: To be able to use evaluate-metric/meteor, you need to install the following dependencies['nltk'] using 'pip install nltk' for instance'
+Error in bertscore_results: To be able to use evaluate-metric/bertscore, you need to install the following dependencies['bert_score'] using 'pip install bert_score' for instance'
+Error in rouge_score_results: To be able to use evaluate-metric/rouge, you need to install the following dependencies['absl', 'rouge_score', 'nltk'] using 'pip install absl rouge_score nltk' for instance'
+Error in meteor_score_results: To be able to use evaluate-metric/meteor, you need to install the following dependencies['nltk'] using 'pip install nltk' for instance'
+Overall Scores Shape (3, 14)

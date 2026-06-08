@@ -3,6 +3,7 @@ import json
 import pandas as pd
 import os
 import argparse
+import glob
 from report_extract_utils import get_llm_response, extract_json, check_llm_extraction
 from transformers import pipeline
 
@@ -15,6 +16,8 @@ parser.add_argument('--device', type=int, default=0)
 parser.add_argument('--data_path', type=str, default=None)
 parser.add_argument('--save_path', type=str, default=None)
 parser.add_argument('--notes_path', type=str, default=None)
+parser.add_argument('--report_txt_dir', type=str, default=None)
+parser.add_argument('--allowed_reports_txt', type=str, default=None)
 parser.add_argument('--num_repetitions', type=int, default=1)
 parser.add_argument('--overwrite_existing_reports', type=bool, default=False)
 parser.add_argument('--start_index', type=int, default=0)
@@ -29,12 +32,12 @@ data_path = args.data_path
 save_path = args.save_path
 notes_path = args.notes_path
 
-if data_path is None:
-    raise ValueError('data_path is required')
+if data_path is None and args.report_txt_dir is None:
+    raise ValueError('data_path is required unless report_txt_dir is provided')
 if save_path is None:
     raise ValueError('save_path is required')
-if notes_path is None:
-    raise ValueError('notes_path is required')
+if notes_path is None and args.report_txt_dir is None:
+    raise ValueError('Either notes_path or report_txt_dir is required')
 
 if '/' in args.model_name:
     save_model_name = args.model_name.split('/')[-1]
@@ -51,62 +54,154 @@ if args.site_id_filter is not None:
 # Read neurology report metadata and filter for EEG related visits in the interested site
 ########################################################
 
-neurology_report_csv = pd.read_csv(os.path.join(data_path, 'I0001_Neurology_Reports_20thNovember.csv'))
-print('number of records in neurology reports: ', neurology_report_csv.shape[0])
-# get unique patient IDs
-unique_patient_ids_neurology_reports = neurology_report_csv['BDSPPatientID'].unique()
-print('number of unique patient IDs in neurology reports: ', len(unique_patient_ids_neurology_reports))
+# neurology_report_csv = pd.read_csv(os.path.join(data_path, 'I0001_Neurology_Reports_20thNovember.csv'))
+# print('number of records in neurology reports: ', neurology_report_csv.shape[0])
+# # get unique patient IDs
+# unique_patient_ids_neurology_reports = neurology_report_csv['BDSPPatientID'].unique()
+# print('number of unique patient IDs in neurology reports: ', len(unique_patient_ids_neurology_reports))
 
-if args.site_id_filter is not None:
-    print('Filtering for site_id: ', args.site_id_filter)
-    heedb_patients = pd.read_csv(f'{args.HEEDB_patients_path}/HEEDB_patients.csv') 
-    site_id_filter_patients = heedb_patients[heedb_patients['SiteID'] == args.site_id_filter]
-    print('number of patients in site_id: ', site_id_filter_patients.shape[0])
-    # filter patientes with matched EEG reports
-    site_id_filter_patients_with_matched_eeg_reports = site_id_filter_patients[site_id_filter_patients['MatchedEEGReports'] == 'Y']
-    print('number of patients with matched EEG reports: ', site_id_filter_patients_with_matched_eeg_reports.shape[0])
-    # filter neurology reports for site_id_filter_patients_with_matched_eeg_reports
-    neurology_report_csv= neurology_report_csv[neurology_report_csv['BDSPPatientID'].isin(site_id_filter_patients_with_matched_eeg_reports['BDSPPatientID'])]
-    print('number of records in neurology reports: after filtering for EEG related VisitTypeDSC and site_id_filter: ', neurology_report_csv.shape[0])
-    print('number of unique patient IDs in neurology reports: after filtering for EEG related VisitTypeDSC and site_id_filter: ', len(neurology_report_csv['BDSPPatientID'].unique()))
+# if args.site_id_filter is not None:
+#     print('Filtering for site_id: ', args.site_id_filter)
+#     heedb_patients = pd.read_csv(f'{args.HEEDB_patients_path}/HEEDB_patients.csv') 
+#     site_id_filter_patients = heedb_patients[heedb_patients['SiteID'] == args.site_id_filter]
+#     print('number of patients in site_id: ', site_id_filter_patients.shape[0])
+#     # filter patientes with matched EEG reports
+#     site_id_filter_patients_with_matched_eeg_reports = site_id_filter_patients[site_id_filter_patients['MatchedEEGReports'] == 'Y']
+#     print('number of patients with matched EEG reports: ', site_id_filter_patients_with_matched_eeg_reports.shape[0])
+#     # filter neurology reports for site_id_filter_patients_with_matched_eeg_reports
+#     neurology_report_csv= neurology_report_csv[neurology_report_csv['BDSPPatientID'].isin(site_id_filter_patients_with_matched_eeg_reports['BDSPPatientID'])]
+#     print('number of records in neurology reports: after filtering for EEG related VisitTypeDSC and site_id_filter: ', neurology_report_csv.shape[0])
+#     print('number of unique patient IDs in neurology reports: after filtering for EEG related VisitTypeDSC and site_id_filter: ', len(neurology_report_csv['BDSPPatientID'].unique()))
 
-# Filter neurology reports for EEG and ROUTINE EEG  visits
-neurology_report_csv_EEG = neurology_report_csv[neurology_report_csv['VisitTypeDSC'].isin(['EEG', 
-                                                                                           'ROUTINE EEG',
-                                                                                           'EEG SLEEP',
-                                                                                           'PORTABLE EEG',
-                                                                                           'COMPLEX EEG',
-                                                                                           'SLEEP EEG',
-                                                                                           '24H EEG',
-                                                                                           'EEG LONG TERM MONITORING',
-                                                                                           'AWAKE EEG',
-                                                                                           'EEG - SLEEP DEPRIVED',
-                                                                                           '48 HOUR AMBULATORY EEG WITH VIDEO',
-                                                                                           'EEG VISUAL EVOKE POTENTIAL',
-                                                                                           '24 HOUR VIDEO EEG',
-                                                                                           'EEG AUD EVOKE (BRAIN STEM)',
-                                                                                           '72 HOUR VIDEO EEG',
-                                                                                           'SLEEP/AWAKE EEG',
-                                                                                           '48 HOUR VIDEO EEG',
-                                                                                           '24 HOUR AMBULATORY EEG WITH VIDEO',
-                                                                                           '72 HOUR AMBULATORY EEG WITH VIDEO',
-                                                                                           '4 HOUR VIDEO EEG',
-                                                                                           'EXTENDED EEG',
-                                                                                           'EEG SENSORY EVOKE POT UPP',
-                                                                                           'EEG SENSORY EVOKE POT LWR',
-                                                                                           'EMU',
-                                                                                           ])]
+# # Filter neurology reports for EEG and ROUTINE EEG  visits
+# neurology_report_csv_EEG = neurology_report_csv[neurology_report_csv['VisitTypeDSC'].isin(['EEG', 
+#                                                                                            'ROUTINE EEG',
+#                                                                                            'EEG SLEEP',
+#                                                                                            'PORTABLE EEG',
+#                                                                                            'COMPLEX EEG',
+#                                                                                            'SLEEP EEG',
+#                                                                                            '24H EEG',
+#                                                                                            'EEG LONG TERM MONITORING',
+#                                                                                            'AWAKE EEG',
+#                                                                                            'EEG - SLEEP DEPRIVED',
+#                                                                                            '48 HOUR AMBULATORY EEG WITH VIDEO',
+#                                                                                            'EEG VISUAL EVOKE POTENTIAL',
+#                                                                                            '24 HOUR VIDEO EEG',
+#                                                                                            'EEG AUD EVOKE (BRAIN STEM)',
+#                                                                                            '72 HOUR VIDEO EEG',
+#                                                                                            'SLEEP/AWAKE EEG',
+#                                                                                            '48 HOUR VIDEO EEG',
+#                                                                                            '24 HOUR AMBULATORY EEG WITH VIDEO',
+#                                                                                            '72 HOUR AMBULATORY EEG WITH VIDEO',
+#                                                                                            '4 HOUR VIDEO EEG',
+#                                                                                            'EXTENDED EEG',
+#                                                                                            'EEG SENSORY EVOKE POT UPP',
+#                                                                                            'EEG SENSORY EVOKE POT LWR',
+#                                                                                            'EMU',
+#                                                                                            ])]
 
-print('number of records in neurology reports: after filtering for EEG related VisitTypeDSC: ', neurology_report_csv_EEG.shape[0])
-# save visit type distribution
-visit_type_distribution = neurology_report_csv_EEG['VisitTypeDSC'].value_counts()
-print(visit_type_distribution)
+# print('number of records in neurology reports: after filtering for EEG related VisitTypeDSC: ', neurology_report_csv_EEG.shape[0])
+# # save visit type distribution
+# visit_type_distribution = neurology_report_csv_EEG['VisitTypeDSC'].value_counts()
+# print(visit_type_distribution)
 
-print('number of unique patient IDs in neurology reports: after filtering for EEG related VisitTypeDSC: ', len(neurology_report_csv_EEG['BDSPPatientID'].unique()))
+# print('number of unique patient IDs in neurology reports: after filtering for EEG related VisitTypeDSC: ', len(neurology_report_csv_EEG['BDSPPatientID'].unique()))
 
-# save neurology_report_csv_EEG metadata
-neurology_report_csv_EEG.to_csv(os.path.join(save_path, f'neurology_report_metadata_EEG_{args.site_id_filter}.csv'), index=False)
+# # save neurology_report_csv_EEG metadata
+# neurology_report_csv_EEG.to_csv(os.path.join(save_path, f'neurology_report_metadata_EEG_{args.site_id_filter}.csv'), index=False)
 
+if args.report_txt_dir is not None:
+    report_files = sorted(glob.glob(os.path.join(args.report_txt_dir, "*.txt")))
+
+    if args.allowed_reports_txt is not None:
+        with open(args.allowed_reports_txt) as f:
+            allowed_reports = {line.strip() for line in f if line.strip()}
+
+        report_files = [
+            path for path in report_files
+            if os.path.basename(path) in allowed_reports
+        ]
+
+        print("allowed report names:", len(allowed_reports))
+        print("matched report txt files found:", len(report_files))
+
+    if len(report_files) == 0:
+        raise ValueError(f"No .txt reports found in {args.report_txt_dir}")
+
+    neurology_report_csv_EEG = pd.DataFrame([
+        {
+            "DeidentifiedName": os.path.basename(path),
+            "Year": "",
+            "VisitTypeDSC": "EEG",
+            "ProcedureDSC": "EEG",
+            "RecordType": "routine",
+            "source_report_path": path,
+        }
+        for path in report_files
+    ])
+
+    print("number of report txt files:", len(neurology_report_csv_EEG))
+
+else:
+    neurology_report_csv = pd.read_csv(os.path.join(data_path, 'I0001_Neurology_Reports_20thNovember.csv'))
+    print('number of records in neurology reports: ', neurology_report_csv.shape[0])
+
+    unique_patient_ids_neurology_reports = neurology_report_csv['BDSPPatientID'].unique()
+    print('number of unique patient IDs in neurology reports: ', len(unique_patient_ids_neurology_reports))
+
+    if args.site_id_filter is not None:
+        print('Filtering for site_id: ', args.site_id_filter)
+        heedb_patients = pd.read_csv(f'{args.HEEDB_patients_path}/HEEDB_patients.csv')
+        site_id_filter_patients = heedb_patients[heedb_patients['SiteID'] == args.site_id_filter]
+        print('number of patients in site_id: ', site_id_filter_patients.shape[0])
+
+        site_id_filter_patients_with_matched_eeg_reports = site_id_filter_patients[
+            site_id_filter_patients['MatchedEEGReports'] == 'Y'
+        ]
+        print('number of patients with matched EEG reports: ', site_id_filter_patients_with_matched_eeg_reports.shape[0])
+
+        neurology_report_csv = neurology_report_csv[
+            neurology_report_csv['BDSPPatientID'].isin(
+                site_id_filter_patients_with_matched_eeg_reports['BDSPPatientID']
+            )
+        ]
+
+    neurology_report_csv_EEG = neurology_report_csv[
+        neurology_report_csv['VisitTypeDSC'].isin([
+            'EEG',
+            'ROUTINE EEG',
+            'EEG SLEEP',
+            'PORTABLE EEG',
+            'COMPLEX EEG',
+            'SLEEP EEG',
+            '24H EEG',
+            'EEG LONG TERM MONITORING',
+            'AWAKE EEG',
+            'EEG - SLEEP DEPRIVED',
+            '48 HOUR AMBULATORY EEG WITH VIDEO',
+            'EEG VISUAL EVOKE POTENTIAL',
+            '24 HOUR VIDEO EEG',
+            'EEG AUD EVOKE (BRAIN STEM)',
+            '72 HOUR VIDEO EEG',
+            'SLEEP/AWAKE EEG',
+            '48 HOUR VIDEO EEG',
+            '24 HOUR AMBULATORY EEG WITH VIDEO',
+            '72 HOUR AMBULATORY EEG WITH VIDEO',
+            '4 HOUR VIDEO EEG',
+            'EXTENDED EEG',
+            'EEG SENSORY EVOKE POT UPP',
+            'EEG SENSORY EVOKE POT LWR',
+            'EMU',
+        ])
+    ]
+
+print('number of records in neurology reports after EEG filtering:', neurology_report_csv_EEG.shape[0])
+
+neurology_report_csv_EEG.to_csv(
+    os.path.join(save_path, f'neurology_report_metadata_EEG_{args.site_id_filter}.csv'),
+    index=False
+)
+  
 ########################################################
 # Prompt for EEG sections extraction
 ########################################################
@@ -163,22 +258,31 @@ for i in tqdm.tqdm(range(neurology_report_csv_EEG.shape[0])):
         continue
     if args.end_index is not None and i > args.end_index:
         break
+
     note_file_name = neurology_report_csv_EEG['DeidentifiedName'].iloc[i]
     year = neurology_report_csv_EEG['Year'].iloc[i]
     VisitTypeDSC = neurology_report_csv_EEG['VisitTypeDSC'].iloc[i]
 
-    note_file_path = os.path.join(notes_path, str(year), note_file_name)
+    if args.report_txt_dir is not None:
+        note_file_path = neurology_report_csv_EEG['source_report_path'].iloc[i]
+    else:
+        note_file_path = os.path.join(notes_path, str(year), note_file_name)
+
     save_note_file_name = note_file_name.replace('.txt', '.json')
-    if os.path.exists(os.path.join(save_path, f'{save_model_name}_llm_extracted_reports', f'{save_note_file_name}')):# and not args.overwrite_existing_reports:
-        # print(f'{save_note_file_name} already exists')
+    save_note_path = os.path.join(
+        save_path,
+        f'{save_model_name}_llm_extracted_reports',
+        save_note_file_name
+    )
+
+    if os.path.exists(save_note_path) and not args.overwrite_existing_reports:
         continue
 
     with open(note_file_path, 'r') as f:
         note_text = f.read()
     
     
-    note_text = note_text.lower()
-    note_text = note_text.replace('\n', ' ')
+    note_text_for_detection = note_text.lower()
     
     processed_report_dict = {'VisitTypeDSC': VisitTypeDSC,
                              'DeidentifiedName': note_file_name,
@@ -188,11 +292,12 @@ for i in tqdm.tqdm(range(neurology_report_csv_EEG.shape[0])):
     eeg_sections = []
     existing_eeg_sections = []
     for section_name in sections_dict['EEG_sections']:
-        if section_name in note_text:
+        if section_name in note_text_for_detection:
             existing_eeg_sections.append(section_name)
         else:
             continue
         task_prompt_EEG_edited = task_prompt_EEG.replace('[SECTION_NAME]', section_name)
+        task_prompt_EEG_edited = task_prompt_EEG_edited.replace('{section_name}', section_name)
         task_prompt_EEG_edited = task_prompt_EEG_edited.replace('[REPORT_TEXT]', note_text)
         extract_eeg_sections_response = get_llm_response(pipe, task_prompt_EEG_edited)
         try:
@@ -210,11 +315,12 @@ for i in tqdm.tqdm(range(neurology_report_csv_EEG.shape[0])):
     clinical_sections = []
     existing_clinical_sections = []
     for section_name in sections_dict['Clincal_sections']:
-        if section_name in note_text:
+        if section_name in note_text_for_detection:
             existing_clinical_sections.append(section_name)
         else:
             continue
         task_prompt_EEG_edited = task_prompt_EEG.replace('[SECTION_NAME]', section_name)
+        task_prompt_EEG_edited = task_prompt_EEG_edited.replace('{section_name}', section_name)
         task_prompt_EEG_edited = task_prompt_EEG_edited.replace('[REPORT_TEXT]', note_text)
         extract_eeg_sections_response = get_llm_response(pipe, task_prompt_EEG_edited)
         try:
@@ -224,6 +330,22 @@ for i in tqdm.tqdm(range(neurology_report_csv_EEG.shape[0])):
         except Exception as e:
             continue
     
+    if len(clinical_sections) == 0:
+        details_pos = note_text_for_detection.find("details:")
+        detail_pos = note_text_for_detection.find("detail:")
+
+        starts = [p for p in [details_pos, detail_pos] if p != -1]
+
+        if len(starts) > 0:
+            clinical_text = note_text[:min(starts)].strip()
+
+            if clinical_text:
+                clinical_sections.append({
+                    "section_name": "history:",
+                    "section_text": clinical_text
+                })
+                existing_clinical_sections.append("history:")
+
     if len(clinical_sections) == 0:
         failed_clinical_sections_notes.append(note_file_name)
 

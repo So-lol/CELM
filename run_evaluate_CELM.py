@@ -20,6 +20,14 @@ class Tee:
     def flush(self):
         for f in self.files:
             f.flush()
+            
+    def isatty(self):
+        return any(getattr(f, "isatty", lambda: False)() for f in self.files)
+
+    @property
+    def encoding(self):
+        return getattr(self.files[0], "encoding", "utf-8")
+
 
 
 if __name__ == '__main__':

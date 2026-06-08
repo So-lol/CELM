@@ -40,7 +40,7 @@ llm_model_name='Qwen3-4B-Instruct-2507'
 checkpoint_path='[PATH_TO_CHECKPOINT .pt]'
 results_saved_path="[PATH_TO_GENERATION_RESULTS]/inference_results_${site}"
 
-python CLEM_inference.py \
+python CELM_inference.py \
     --eeg_encoder_model $eeg_encoder_model \
     --llm_model $llm_model \
     --projector $projector \
@@ -55,7 +55,7 @@ python CLEM_inference.py \
     --checkpoint_path $checkpoint_path \
 
 
-python run_evaluate_CLEM.py \
+python run_evaluate_CELM.py \
     --model_name $llm_model \
     --results_saved_path $results_saved_path \
     --site $site \

@@ -1,5 +1,7 @@
+import os
+
 HARVARD_DATASET_CONFIG = {
-    'data_root': '[PATH_TO_PROCESSED_EEG_REPORT_DATA]',
+    'data_root': os.environ.get('CELM_DATA_ROOT', os.path.expanduser('~/CELM/data/preprocessed')),
     'seed': 5,
     'fs': 200,
 }

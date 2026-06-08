@@ -185,6 +185,7 @@ def validate(
     desc: str = "Validation",
     is_main_process: bool = True,
     accelerator: Optional[Accelerator] = None,
+    use_amp: bool = False,
     ) -> Dict[str, float]:
     
     model.eval()
@@ -215,7 +216,14 @@ def validate(
         prompts = batch["generated_prompt"]
         labels = batch["labels"]
         
-        outputs = model(eeg_data, prompts, labels)
+        if accelerator is not None:
+            with accelerator.autocast():
+                outputs = model(eeg_data, prompts, labels)
+        elif use_amp and torch.cuda.is_available():
+            with autocast():
+                outputs = model(eeg_data, prompts, labels)
+        else:
+            outputs = model(eeg_data, prompts, labels)
         # total_loss += outputs.loss.item()
         # num_batches += 1
         loss_val = outputs.loss.detach()
@@ -596,6 +604,7 @@ if __name__ == "__main__":
                         is_main_process=is_main_process,
                         accelerator=accelerator if args.use_accelerate else None,
                         max_batches=args.max_val_eeg_batch_size,
+                        use_amp=model_training_config['use_amp'],
                     )
         
         if is_main_process:
