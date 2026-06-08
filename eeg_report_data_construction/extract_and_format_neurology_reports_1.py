@@ -1,11 +1,495 @@
-import tqdm
 import json
-import pandas as pd
 import os
 import argparse
 import glob
-from report_extract_utils import get_llm_response, extract_json, check_llm_extraction
-from transformers import pipeline
+import re
+import sys
+
+
+SECTION_HEADER_RE = re.compile(
+    r'(?im)^\s*[A-Z][A-Z0-9 /_\-\(\)]{1,80}:\s*.*$'
+)
+
+
+def normalize_whitespace(text):
+    if text is None:
+        return None
+    text = re.sub(r'\s+', ' ', str(text)).strip()
+    return text if text else None
+
+
+def _strip_section_header(text):
+    if text is None:
+        return None
+    return re.sub(
+        r'(?is)^\s*[A-Z0-9 /_\-\(\)]+:\s*',
+        '',
+        text,
+        count=1,
+    ).strip()
+
+
+def _split_paragraphs(text):
+    if not text:
+        return []
+    return [p.strip() for p in re.split(r'\n\s*\n+', text) if p.strip()]
+
+
+def _split_sentences(text):
+    if not text:
+        return []
+    chunks = []
+    for paragraph in _split_paragraphs(text):
+        chunks.extend(
+            s.strip()
+            for s in re.split(r'(?<=[.!?])\s+(?=[A-Z*])', paragraph)
+            if s.strip()
+        )
+    return chunks
+
+
+def _join_text(parts):
+    cleaned = [normalize_whitespace(part) for part in parts if normalize_whitespace(part)]
+    return ' '.join(cleaned) if cleaned else None
+
+
+def _extract_sentences(text, pattern):
+    regex = re.compile(pattern, re.IGNORECASE)
+    return [sentence for sentence in _split_sentences(text) if regex.search(sentence)]
+
+
+def _without_exact_spans(text, spans):
+    if not text:
+        return text
+    cleaned = text
+    for span in spans:
+        if span:
+            cleaned = cleaned.replace(span, ' ')
+    return cleaned
+
+
+def _extract_section_by_headers(text, header_patterns):
+    if not text:
+        return None
+    header_re = re.compile(
+        r'(?im)^\s*(?:' + '|'.join(header_patterns) + r')\s*:\s*(.*)$'
+    )
+    matches = list(header_re.finditer(text))
+    if not matches:
+        return None
+
+    parts = []
+    all_headers = list(SECTION_HEADER_RE.finditer(text))
+    for match in matches:
+        next_header_starts = [
+            header.start()
+            for header in all_headers
+            if header.start() > match.start()
+        ]
+        end = min(next_header_starts) if next_header_starts else len(text)
+        inline_text = match.group(1).strip()
+        section_text = text[match.end():end].strip()
+        combined = '\n'.join([p for p in [inline_text, section_text] if p])
+        if combined:
+            parts.append(combined)
+
+    return _join_text(parts)
+
+
+def extract_reviewer_attestation(text):
+    """Extract administrative reviewer/attending text so it does not become EEG finding content."""
+    if not text:
+        return None
+    patterns = [
+        r'\bI,\s*Dr\.\s*.*?(?:agree.*?documented|reviewed.*?study|reviewed.*?report|interpretation as documented)\.',
+        r'\bI\s+have\s+reviewed\s+.*?(?:agree|documented)\.',
+        r'\b(?:Attending|Reviewer)\s+attestation\s*:.*?(?:\.|$)',
+    ]
+    matches = []
+    for pattern in patterns:
+        matches.extend(re.findall(pattern, text, flags=re.IGNORECASE | re.DOTALL))
+    return _join_text(matches)
+
+
+def _remove_reviewer_attestation(text):
+    attestation = extract_reviewer_attestation(text)
+    return _without_exact_spans(text, [attestation]).strip() if text else text
+
+
+def split_impression_from_details(eeg_text):
+    """Separate final clinical impression from descriptive EEG body using headers first, then conservative cue sentences."""
+    if not eeg_text:
+        return None, None
+
+    eeg_text = _remove_reviewer_attestation(eeg_text)
+    explicit_impression = _extract_section_by_headers(
+        eeg_text,
+        [
+            r'IMPRESSION',
+            r'INTERPRETATION',
+            r'IMPRESSION\s*/\s*INTERPRETATION',
+            r'IMPRESSION\s+AND\s+INTERPRETATION',
+        ],
+    )
+    if explicit_impression:
+        header_re = re.compile(
+            r'(?im)^\s*(?:IMPRESSION|INTERPRETATION|IMPRESSION\s*/\s*INTERPRETATION|IMPRESSION\s+AND\s+INTERPRETATION)\s*:'
+        )
+        match = header_re.search(eeg_text)
+        details = eeg_text[:match.start()].strip() if match else eeg_text
+        return normalize_whitespace(details), explicit_impression
+
+    sentences = _split_sentences(eeg_text)
+    impression_start = None
+    impression_cue = re.compile(
+        r'\b(?:this|the)\s+(?:routine\s+|ambulatory\s+|video\s+|portable\s+)?eeg\b.*?'
+        r'(?:within normal limits|normal|abnormal|focal|epileptiform|seizure|encephalopathy)',
+        re.IGNORECASE,
+    )
+    secondary_cue = re.compile(
+        r'\b(?:there are|there is|no definite|no evidence of|compared to|no prior eegs?)\b.*?'
+        r'(?:focal|epileptiform|seizure|comparison|prior eeg|abnormalit)',
+        re.IGNORECASE,
+    )
+
+    for idx, sentence in enumerate(sentences):
+        if impression_cue.search(sentence):
+            impression_start = idx
+            break
+    if impression_start is None:
+        for idx, sentence in enumerate(sentences):
+            if secondary_cue.search(sentence):
+                impression_start = idx
+                break
+
+    if impression_start is None:
+        return normalize_whitespace(eeg_text), None
+
+    details = _join_text(sentences[:impression_start])
+    impression = _join_text(sentences[impression_start:])
+    return details, impression
+
+
+def extract_activation_procedures(eeg_text):
+    hyperventilation = _join_text(_extract_sentences(eeg_text, r'\bhyperventilation\b'))
+    photic_stimulation = _join_text(_extract_sentences(eeg_text, r'\bphotic(?: stimulation)?\b'))
+    return {
+        'hyperventilation': hyperventilation,
+        'photic_stimulation': photic_stimulation,
+    }
+
+
+def extract_ekg(eeg_text):
+    return _join_text(_extract_sentences(eeg_text, r'\b(?:EKG|ECG)\b'))
+
+
+def extract_drowsiness_sleep(eeg_text):
+    return _join_text(
+        _extract_sentences(
+            eeg_text,
+            r'\b(?:drows\w*|sleep|stage\s*(?:ii|2)|N1|N2|N3|REM)\b',
+        )
+    )
+
+
+def extract_background_activity(eeg_text):
+    if not eeg_text:
+        return None
+
+    background_patterns = re.compile(
+        r'\b(?:background|posterior|alpha|beta|organization|organised|reactiv|rhythm|PDR|awake|waking)\b',
+        re.IGNORECASE,
+    )
+    stop_patterns = re.compile(
+        r'\b(?:drows\w*|sleep|hyperventilation|photic|EKG|ECG)\b',
+        re.IGNORECASE,
+    )
+
+    paragraphs = _split_paragraphs(eeg_text)
+    matched_paragraphs = [
+        paragraph
+        for paragraph in paragraphs
+        if background_patterns.search(paragraph) and not stop_patterns.search(paragraph)
+    ]
+    if matched_paragraphs:
+        return _join_text(matched_paragraphs)
+
+    return _join_text(
+        sentence
+        for sentence in _split_sentences(eeg_text)
+        if background_patterns.search(sentence) and not stop_patterns.search(sentence)
+    )
+
+
+def _extract_comparison(text):
+    return _join_text(
+        _extract_sentences(
+            text,
+            r'\b(?:comparison|compared to|prior EEG|prior EEGs|previous EEG|no prior)\b',
+        )
+    )
+
+
+def _extract_overall_result(impression_text):
+    return _join_text(
+        _extract_sentences(
+            impression_text,
+            r'\b(?:within normal limits|normal EEG|normal study|abnormal EEG|abnormal study|is abnormal|is normal)\b',
+        )
+    )
+
+
+def _extract_impression_finding(impression_text, finding_name):
+    return _join_text(_extract_sentences(impression_text, rf'\b{finding_name}\b'))
+
+
+def _first_legacy_section_text(existing_extractions, group_name, section_names):
+    sections = existing_extractions.get(group_name, {}).get(
+        'EEG_sections' if group_name == 'EEG_section_llm_extractions' else 'CLINICAL_sections',
+        [],
+    )
+    section_names = {name.lower() for name in section_names}
+    parts = [
+        section.get('section_text')
+        for section in sections
+        if section.get('section_name', '').lower() in section_names
+    ]
+    return '\n\n'.join(part for part in parts if part)
+
+
+def _all_legacy_section_text(existing_extractions, group_name):
+    sections = existing_extractions.get(group_name, {}).get(
+        'EEG_sections' if group_name == 'EEG_section_llm_extractions' else 'CLINICAL_sections',
+        [],
+    )
+    return '\n\n'.join(section.get('section_text', '') for section in sections if section.get('section_text'))
+
+
+def extract_clinical_context(history_text, note_text=None):
+    clinical_source = _strip_section_header(history_text or '') or ''
+    note_source = note_text or clinical_source
+
+    medications = _extract_section_by_headers(note_source, [r'MEDICATIONS?', r'CURRENT MEDICATIONS?'])
+    if medications is None:
+        medications = _join_text(
+            _extract_sentences(
+                clinical_source,
+                r'\b(?:medications?|meds?)\b',
+            )
+        )
+
+    study_type = _join_text(
+        sentence
+        for sentence in _split_sentences(clinical_source)
+        if re.search(r'\bEEG\b', sentence, flags=re.IGNORECASE)
+        and re.search(r'\b(?:routine|portable|ambulatory|video|sleep|performed|recorded|electrodes?|study)\b', sentence, flags=re.IGNORECASE)
+    )
+
+    patient_history = _extract_section_by_headers(
+        note_source,
+        [
+            r'CLINICAL HISTORY',
+            r"HISTORY",
+            r"PATIENT'?S CLINICAL HISTORY",
+            r'HISTORY\s*/\s*REASON FOR MONITORING',
+            r'REASON FOR STUDY',
+            r'INDICATION(?: FOR EEG)?',
+            r'CLINICAL INDICATION',
+        ],
+    )
+    if patient_history is None:
+        excluded = [study_type, medications]
+        remaining = _without_exact_spans(clinical_source, excluded)
+        patient_history = normalize_whitespace(remaining)
+
+    return {
+        'patient_history': patient_history,
+        'study_type': study_type,
+        'medications': medications,
+    }
+
+
+def _negated(text, keyword):
+    if not text:
+        return False
+    return bool(
+        re.search(
+            rf'\b(?:no|not|without|absent|negative for|no definite|no evidence of)\b[^.]*\b{keyword}\b',
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _positive_mention(text, keyword):
+    if not text or not re.search(rf'\b{keyword}\b', text, flags=re.IGNORECASE):
+        return False
+    return not _negated(text, keyword)
+
+
+def _extract_posterior_dominant_rhythm(background_text):
+    if not background_text:
+        return None
+    match = re.search(
+        r'\b(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)\s*Hz\b[^.]{0,80}\b(?:posterior|alpha|rhythm|PDR)\b'
+        r'|\b(?:posterior|alpha|rhythm|PDR)\b[^.]{0,80}\b(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)\s*Hz\b',
+        background_text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    value = match.group(1) or match.group(2)
+    return re.sub(r'\s+', '', value).replace('–', '-')
+
+
+def _extract_ekg_rhythm(ekg_text):
+    if not ekg_text:
+        return None
+    match = re.search(
+        r'\b(sinus rhythm)\b(?:\s+of)?\s+approximately\s+(\d+)\s+(?:beats per minute|bpm)\b',
+        ekg_text,
+        flags=re.IGNORECASE,
+    )
+    if match:
+        return f'{match.group(1).lower()} approximately {match.group(2)} bpm'
+    rhythm = re.search(r'\b(?:sinus rhythm|atrial fibrillation|paced rhythm|tachycardia|bradycardia)\b[^.]*', ekg_text, flags=re.IGNORECASE)
+    return normalize_whitespace(rhythm.group(0)) if rhythm else normalize_whitespace(ekg_text)
+
+
+def build_canonical_labels(canonical_sections):
+    findings = canonical_sections.get('eeg_findings', {})
+    impression = findings.get('impression_interpretation', {})
+    impression_text = _join_text(impression.values())
+    background_text = findings.get('background_activity')
+    drowsiness_sleep = findings.get('drowsiness_sleep')
+    activation = findings.get('activation_procedures', {})
+
+    normal = bool(impression_text and re.search(r'\bwithin normal limits\b|\bnormal EEG\b|\bnormal study\b', impression_text, flags=re.IGNORECASE))
+    abnormal = bool(impression_text and re.search(r'\babnormal (?:EEG|study|record)\b|\bis abnormal\b', impression_text, flags=re.IGNORECASE))
+    if normal and not abnormal:
+        abnormal = False
+
+    if background_text and re.search(r'\bgood organization\b|\bgood reactiv', background_text, flags=re.IGNORECASE):
+        background_label = 'normal organized waking background'
+    else:
+        background_label = normalize_whitespace(background_text)
+
+    stage_ii_sleep_observed = None
+    if drowsiness_sleep:
+        if re.search(r'\bstage\s*(?:II|2)\s+sleep\b.*\b(?:not achieved|not seen|absent)\b', drowsiness_sleep, flags=re.IGNORECASE):
+            stage_ii_sleep_observed = False
+        elif re.search(r'\bstage\s*(?:II|2)\s+sleep\b', drowsiness_sleep, flags=re.IGNORECASE):
+            stage_ii_sleep_observed = True
+
+    return {
+        'normal': normal,
+        'abnormal': abnormal,
+        'epileptiform': _positive_mention(impression_text, 'epileptiform'),
+        'focal_abnormality': _positive_mention(impression_text, 'focal'),
+        'seizure': _positive_mention(impression_text, 'seizure'),
+        'background': background_label,
+        'posterior_dominant_rhythm_hz': _extract_posterior_dominant_rhythm(background_text),
+        'drowsiness_observed': bool(drowsiness_sleep and re.search(r'\bdrows\w*', drowsiness_sleep, flags=re.IGNORECASE)),
+        'stage_ii_sleep_observed': stage_ii_sleep_observed,
+        'hyperventilation_performed': bool(activation.get('hyperventilation') and not re.search(r'\bnot performed\b|\bnot done\b', activation.get('hyperventilation'), flags=re.IGNORECASE)),
+        'photic_stimulation_performed': bool(activation.get('photic_stimulation') and not re.search(r'\bnot performed\b|\bnot done\b', activation.get('photic_stimulation'), flags=re.IGNORECASE)),
+        'ekg_rhythm': _extract_ekg_rhythm(findings.get('ekg')),
+    }
+
+
+def build_canonical_report_sections(note_text, existing_extractions):
+    """Build CELM-style canonical sections as deterministic post-processing after legacy LLM span extraction."""
+    clinical_text = _all_legacy_section_text(
+        existing_extractions,
+        'patient_history_section_llm_extractions',
+    )
+    if not clinical_text:
+        details_match = re.search(r'(?im)^\s*(?:DETAILS?|DESCRIPTION|EEG DESCRIPTION)\s*:', note_text)
+        clinical_text = note_text[:details_match.start()].strip() if details_match else ''
+
+    eeg_text = _all_legacy_section_text(existing_extractions, 'EEG_section_llm_extractions')
+    if not eeg_text:
+        eeg_text = _extract_section_by_headers(note_text, [r'DETAILS?', r'DESCRIPTION', r'EEG DESCRIPTION']) or ''
+
+    reviewer_attestation = extract_reviewer_attestation(note_text) or extract_reviewer_attestation(eeg_text)
+    eeg_text = _without_exact_spans(eeg_text, [reviewer_attestation])
+
+    explicit_impression = _first_legacy_section_text(
+        existing_extractions,
+        'EEG_section_llm_extractions',
+        ['impression:', 'interpretation:', 'impression/interpretation:'],
+    )
+    details_text, implicit_impression = split_impression_from_details(eeg_text)
+    impression_text = normalize_whitespace(explicit_impression) or implicit_impression
+
+    activation = extract_activation_procedures(details_text)
+    ekg = extract_ekg(details_text)
+    drowsiness_sleep = extract_drowsiness_sleep(details_text)
+    background_activity = extract_background_activity(details_text)
+
+    canonical_sections = {
+        'clinical_context': extract_clinical_context(clinical_text, note_text),
+        'eeg_findings': {
+            'eeg_description_details': normalize_whitespace(details_text),
+            'background_activity': background_activity,
+            'drowsiness_sleep': drowsiness_sleep,
+            'activation_procedures': activation,
+            'ekg': ekg,
+            'impression_interpretation': {
+                'overall_result': _extract_overall_result(impression_text),
+                'focal_abnormalities': _extract_impression_finding(impression_text, 'focal'),
+                'epileptiform_abnormalities': _extract_impression_finding(impression_text, 'epileptiform'),
+                'comparison': _extract_comparison(impression_text) or _extract_comparison(note_text),
+            },
+        },
+        'reviewer_attestation': reviewer_attestation,
+    }
+    return canonical_sections
+
+
+def run_canonical_normalization_example_test():
+    example_report = """***** *****-year-old woman with history of dystonia presenting with episodes of dizziness. This is a routine EEG performed with anterior temporal as well as standard *****-***** electrodes. No relevant medications are listed.
+
+DETAILS:
+The record shows good organization at rest, consisting of predominantly 30-40 uV, 9-10 Hz posterior alpha activity with good reactivity. There is moderate beta activity bilaterally.
+
+Brief drowsiness is characterized by decrease of eye blinks, attenuation of the background, and waxing and waning of the posterior alpha. Stage II sleep is not achieved.
+
+Hyperventilation for 3 minutes produces mild bilateral buildup. Photic stimulation results in moderate driving bilaterally. EKG reveals an apparent sinus rhythm of approximately 75 beats per minute.
+
+This EEG, performed during the waking and drowsy states, is within normal limits. There are no definite focal or epileptiform abnormalities. There are no prior EEGs available for comparison.
+
+I, Dr. *****, have reviewed this study and agree with the resident's interpretation as documented."""
+    existing_extractions = {
+        'EEG_section_llm_extractions': {
+            'EEG_sections': [
+                {
+                    'section_name': 'details:',
+                    'section_text': example_report.split('DETAILS:', 1)[1].strip(),
+                }
+            ]
+        },
+        'patient_history_section_llm_extractions': {
+            'CLINICAL_sections': [
+                {
+                    'section_name': 'history:',
+                    'section_text': example_report.split('DETAILS:', 1)[0].strip(),
+                }
+            ]
+        },
+    }
+    canonical_sections = build_canonical_report_sections(example_report, existing_extractions)
+    canonical_labels = build_canonical_labels(canonical_sections)
+    assert canonical_labels['normal'] is True
+    assert canonical_labels['epileptiform'] is False
+    assert canonical_labels['focal_abnormality'] is False
+    assert canonical_labels['drowsiness_observed'] is True
+    assert canonical_labels['stage_ii_sleep_observed'] is False
+    assert canonical_sections['reviewer_attestation'] not in canonical_sections['eeg_findings']['eeg_description_details']
+    return {
+        'canonical_report_sections': canonical_sections,
+        'canonical_labels': canonical_labels,
+    }
 
 
 parser = argparse.ArgumentParser()
@@ -22,9 +506,19 @@ parser.add_argument('--num_repetitions', type=int, default=1)
 parser.add_argument('--overwrite_existing_reports', type=bool, default=False)
 parser.add_argument('--start_index', type=int, default=0)
 parser.add_argument('--end_index', type=int, default=None)
+parser.add_argument('--run_canonical_example_test', action='store_true')
 args = parser.parse_args()
 
 print(args)
+
+if args.run_canonical_example_test:
+    print(json.dumps(run_canonical_normalization_example_test(), indent=2))
+    sys.exit(0)
+
+import tqdm
+import pandas as pd
+from report_extract_utils import get_llm_response, extract_json, check_llm_extraction
+from transformers import pipeline
 
 pipe = pipeline("text-generation", model=args.model_name,device=args.device, max_new_tokens=4096)
 
@@ -243,13 +737,14 @@ sections_dict = {
                         "clinical significance:","eeg artifacts:","marked events and other clinical events:" ,"impression:",
                         "interictal epileptiform abnormalities:", "events/seizures:", "seizures:", 
                         "description:", "electroencephalogram description:", "eeg description:", "interpretation:",
+                        "impression/interpretation:", "impression and interpretation:",
                         "background activity:", "other activity:", 
                         ],
     
     
     'Clincal_sections': ['history:', 'clinical history:', "patient's clinical history:", "history/reason for monitoring:",
                             'indication:', 'comparison:', "indication for eeg:",
-                            "clinical indication:", "reason for study:"
+                            "clinical indication:", "reason for study:", "medications:", "current medications:"
                             ],
 
 }
@@ -352,6 +847,10 @@ for i in tqdm.tqdm(range(neurology_report_csv_EEG.shape[0])):
     processed_report_dict['extracted_eeg_section_names'] = existing_eeg_sections
     processed_report_dict['extracted_clinical_section_names'] = existing_clinical_sections
     processed_report_dict['patient_history_section_llm_extractions'] = {"CLINICAL_sections": clinical_sections}
+
+    canonical_report_sections = build_canonical_report_sections(note_text, processed_report_dict)
+    processed_report_dict['canonical_report_sections'] = canonical_report_sections
+    processed_report_dict['canonical_labels'] = build_canonical_labels(canonical_report_sections)
     
     
     # Get extraction scores
